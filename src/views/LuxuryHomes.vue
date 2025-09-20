@@ -1,49 +1,52 @@
 <template>
   <Navbar :mobileOpen="menuOpen" @toggle="menuOpen = !menuOpen" />
   <Hero />
-  <SearchBox>
-    <div>
-      <label class="block text-gray-700 mb-2">Location</label>
-      <select
-        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-      >
-        <option>Any Location</option>
-        <option>New York</option>
-        <option>Los Angeles</option>
-        <option>Miami</option>
-        <option>Chicago</option>
-      </select>
-    </div>
-    <div>
-      <label class="block text-gray-700 mb-2">Property Type</label>
-      <select
-        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-      >
-        <option>Any Type</option>
-        <option>Apartment</option>
-        <option>Villa</option>
-        <option>Townhouse</option>
-        <option>Penthouse</option>
-      </select>
-    </div>
-    <div>
-      <label class="block text-gray-700 mb-2">Price Range</label>
-      <select
-        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-      >
-        <option>Any Price</option>
-        <option>$100,000 - $300,000</option>
-        <option>$300,000 - $500,000</option>
-        <option>$500,000 - $1,000,000</option>
-        <option>$1,000,000+</option>
-      </select>
-    </div>
-    <div class="flex items-end">
-      <button type="submit" class="btn-primary text-white w-full p-3 rounded-lg font-medium">
-        Search Now
-      </button>
-    </div>
-  </SearchBox>
+  <div class="mb-[150px]">
+    <SearchBox>
+      <div>
+        <label class="block text-gray-700 mb-2">Location</label>
+        <select
+          class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <option>Any Location</option>
+          <option>New York</option>
+          <option>Los Angeles</option>
+          <option>Miami</option>
+          <option>Chicago</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2">Property Type</label>
+        <select
+          class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <option>Any Type</option>
+          <option>Apartment</option>
+          <option>Villa</option>
+          <option>Townhouse</option>
+          <option>Penthouse</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2">Price Range</label>
+        <select
+          class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        >
+          <option>Any Price</option>
+          <option>$100,000 - $300,000</option>
+          <option>$300,000 - $500,000</option>
+          <option>$500,000 - $1,000,000</option>
+          <option>$1,000,000+</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <button type="submit" class="btn-primary text-white w-full p-3 rounded-lg font-medium">
+          Search Now
+        </button>
+      </div>
+    </SearchBox>
+  </div>
+
   <FeaturedProperties :properties="properties" />
   <WhyChooseUs :features="features" />
   <Testimonials :testimonials="testimonials" />
@@ -115,62 +118,6 @@ const features = [
     text: "With over 15 years in the industry, we've built a reputation for integrity, transparency, and client satisfaction.",
   },
 ]
-
-// <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-//     <div class="testimonial-card p-8">
-//         <div class="flex items-center mb-4">
-//             <img src="https://randomuser.me/api/portraits/women/32.jpg" alt="Sarah Johnson" class="w-12 h-12 rounded-full mr-4">
-//             <div>
-//                 <h4 class="font-bold text-gray-800">Sarah Johnson</h4>
-//                 <p class="text-gray-600 text-sm">Home Buyer</p>
-//             </div>
-//         </div>
-//         <p class="text-gray-700 mb-4">"The team at LuxuryHomes made the entire home buying process seamless. They understood exactly what I was looking for and found me the perfect property within my budget."</p>
-//         <div class="flex text-yellow-400">
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//         </div>
-//     </div>
-
-//     <div class="testimonial-card p-8">
-//         <div class="flex items-center mb-4">
-//             <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Michael Chen" class="w-12 h-12 rounded-full mr-4">
-//             <div>
-//                 <h4 class="font-bold text-gray-800">Michael Chen</h4>
-//                 <p class="text-gray-600 text-sm">Investor</p>
-//             </div>
-//         </div>
-//         <p class="text-gray-700 mb-4">"As an international investor, I needed reliable partners. LuxuryHomes provided exceptional market knowledge and helped me build a profitable property portfolio."</p>
-//         <div class="flex text-yellow-400">
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//         </div>
-//     </div>
-
-//     <div class="testimonial-card p-8">
-//         <div class="flex items-center mb-4">
-//             <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Emily Rodriguez" class="w-12 h-12 rounded-full mr-4">
-//             <div>
-//                 <h4 class="font-bold text-gray-800">Emily Rodriguez</h4>
-//                 <p class="text-gray-600 text-sm">Home Seller</p>
-//             </div>
-//         </div>
-//         <p class="text-gray-700 mb-4">"I sold my property for 15% above market value thanks to LuxuryHomes' marketing strategy and negotiation skills. Highly recommend their professional services."</p>
-//         <div class="flex text-yellow-400">
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star"></i>
-//             <i class="fas fa-star-half-alt"></i>
-//         </div>
-//     </div>
-// </div>
 
 const testimonials = [
   {
