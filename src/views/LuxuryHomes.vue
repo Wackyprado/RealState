@@ -2,52 +2,64 @@
   <Navbar :mobileOpen="menuOpen" @toggle="menuOpen = !menuOpen" />
   <Hero />
   <div class="mb-[150px]">
-    <SearchBox>
+    <SearchBox @search="handleSearch">
       <div>
-        <label class="block text-gray-700 mb-2">Location</label>
+        <label for="location-select" class="block text-gray-700 mb-2">Location</label>
         <select
+          id="location-select"
+          v-model="searchFilters.location"
           class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          aria-label="Select location"
         >
-          <option>Any Location</option>
-          <option>New York</option>
-          <option>Los Angeles</option>
-          <option>Miami</option>
-          <option>Chicago</option>
+          <option v-for="loc in LOCATIONS" :key="loc.value" :value="loc.value">
+            {{ loc.label }}
+          </option>
         </select>
       </div>
       <div>
-        <label class="block text-gray-700 mb-2">Property Type</label>
+        <label for="type-select" class="block text-gray-700 mb-2">Property Type</label>
         <select
+          id="type-select"
+          v-model="searchFilters.type"
           class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          aria-label="Select property type"
         >
-          <option>Any Type</option>
-          <option>Apartment</option>
-          <option>Villa</option>
-          <option>Townhouse</option>
-          <option>Penthouse</option>
+          <option v-for="type in PROPERTY_TYPES" :key="type.value" :value="type.value">
+            {{ type.label }}
+          </option>
         </select>
       </div>
       <div>
-        <label class="block text-gray-700 mb-2">Price Range</label>
+        <label for="price-select" class="block text-gray-700 mb-2">Price Range</label>
         <select
+          id="price-select"
+          v-model="searchFilters.priceRange"
           class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          aria-label="Select price range"
         >
-          <option>Any Price</option>
-          <option>$100,000 - $300,000</option>
-          <option>$300,000 - $500,000</option>
-          <option>$500,000 - $1,000,000</option>
-          <option>$1,000,000+</option>
+          <option v-for="price in PRICE_RANGES" :key="price.value" :value="price.value">
+            {{ price.label }}
+          </option>
         </select>
       </div>
       <div class="flex items-end">
-        <button type="submit" class="btn-primary text-white w-full p-3 rounded-lg font-medium">
-          Search Now
+        <button
+          type="submit"
+          class="btn-primary text-white w-full p-3 rounded-lg font-medium"
+          :disabled="isLoading"
+          :aria-busy="isLoading"
+        >
+          {{ isLoading ? 'Searching...' : 'Search Now' }}
         </button>
       </div>
     </SearchBox>
   </div>
 
-  <FeaturedProperties :properties="properties" />
+  <FeaturedProperties
+    :properties="displayedProperties"
+    @view-details="handleViewDetails"
+    @view-all="handleViewAll"
+  />
   <WhyChooseUs :features="features" />
   <Testimonials :testimonials="testimonials" />
   <CallToAction />
@@ -55,7 +67,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+/**
+ * LuxuryHomes View
+ * Main landing page for the luxury real estate application
+ */
+
+import { ref, computed } from 'vue'
+import { usePropertiesStore } from '@/stores/properties'
+import { useFeatures } from '@/composables/useFeatures'
+import { useTestimonials } from '@/composables/useTestimonials'
+import { LOCATIONS, PROPERTY_TYPES, PRICE_RANGES } from '@/constants'
+
 import Navbar from '@/components/Navbar.vue'
 import Hero from '@/components/Hero.vue'
 import SearchBox from '@/components/SearchBox.vue'
@@ -65,85 +87,47 @@ import Testimonials from '@/components/Testimonials.vue'
 import CallToAction from '@/components/CallToAction.vue'
 import Footer from '@/components/Footer.vue'
 
+// State
 const menuOpen = ref(false)
+const showFilteredResults = ref(false)
 
-const properties = [
-  {
-    price: '$1,250,000',
-    title: 'Modern Luxury Villa',
-    status: 'For Sale',
-    location: ' Beverly Hills, Los Angeles',
-    beds: '5',
-    baths: '4',
-    size: '3,200',
-    img: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-  },
-  {
-    price: '$850,000',
-    title: 'Contemporary Apartment',
-    status: 'For Rent',
-    location: 'Manhattan, New York',
-    beds: '3',
-    baths: '2',
-    size: '1,800',
-    img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Contemporary Apartment" class="w-full h-64 object-cover',
-  },
-  {
-    price: '$2,300,000',
-    title: 'Waterfront Mansion',
-    status: 'For Sale',
-    location: 'Miami Beach, Florida',
-    beds: '6',
-    baths: '5',
-    size: '5,400',
-    img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
-  },
-  /* same array as before */
-]
+// Store
+const propertiesStore = usePropertiesStore()
+const { searchFilters, isLoading, filteredProperties, featuredProperties } = propertiesStore
 
-const features = [
-  {
-    icon: 'fas fa-home text-white text-2xl',
-    title: 'Extensive Property Portfolio',
-    text: 'Access to thousands of premium properties worldwide, carefully selected to meet diverse needs and preferences.',
-  },
-  {
-    icon: 'fas fa-user-tie text-white text-2xl',
-    title: 'Expert Agents',
-    text: 'Our experienced agents provide personalized service, market insights, and negotiation expertise to get you the best deal.',
-  },
-  {
-    icon: 'fas fa-shield-alt text-white text-2xl',
-    title: 'Trusted Service',
-    text: "With over 15 years in the industry, we've built a reputation for integrity, transparency, and client satisfaction.",
-  },
-]
+// Composables
+const { features } = useFeatures()
+const { testimonials } = useTestimonials()
 
-const testimonials = [
-  {
-    img: 'https://randomuser.me/api/portraits/women/32.jpg',
-    name: 'Sarah Johnson',
-    role: 'Home Buyer',
-    text: 'The team at LuxuryHomes made the entire home buying process seamless. They understood exactly what I was looking for and found me the perfect property within my budget.',
-    stars: [1, 2, 3, 4, 5],
-    half: '',
-  },
-  {
-    img: 'https://randomuser.me/api/portraits/men/75.jpg',
-    name: 'Michael Chen',
-    role: 'Investor',
-    text: 'As an international investor, I needed reliable partners. LuxuryHomes provided exceptional market knowledge and helped me build a profitable property portfolio.',
-    stars: [1, 2, 3, 4, 5],
-    half: '',
-  },
-  {
-    img: 'https://randomuser.me/api/portraits/women/68.jpg',
-    name: 'Emily Rodriguez',
-    role: 'Home Seller',
-    text: "I sold my property for 15% above market value thanks to LuxuryHomes' marketing strategy and negotiation skills. Highly recommend their professional services.",
-    stars: [1, 2, 3, 4],
-    half: true,
-  },
-  /* same array as before */
-]
+// Computed
+const displayedProperties = computed(() => {
+  return showFilteredResults.value ? filteredProperties : featuredProperties
+})
+
+// Methods
+const handleSearch = async () => {
+  propertiesStore.updateFilters(searchFilters.value)
+  await propertiesStore.search()
+  showFilteredResults.value = true
+
+  // Scroll to results
+  const propertiesSection = document.querySelector('[aria-labelledby="featured-properties-heading"]')
+  if (propertiesSection) {
+    propertiesSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+const handleViewDetails = (property) => {
+  console.log('View property details:', property)
+  // TODO: Navigate to property detail page
+  // router.push(`/property/${property.id}`)
+}
+
+const handleViewAll = () => {
+  propertiesStore.resetFilters()
+  showFilteredResults.value = false
+  console.log('View all properties')
+  // TODO: Navigate to properties listing page
+  // router.push('/properties')
+}
 </script>

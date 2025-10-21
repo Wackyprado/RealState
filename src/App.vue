@@ -1,7 +1,21 @@
-<script setup></script>
+<script setup>
+/**
+ * App Component
+ * Root application component with global styles and routing
+ */
+import { onMounted } from 'vue'
+
+// Set up global error handling
+onMounted(() => {
+  // Add any global initialization here
+  console.info('LuxuryHomes application initialized')
+})
+</script>
 
 <template>
-  <RouterView />
+  <div id="app-root" class="min-h-screen">
+    <RouterView />
+  </div>
 </template>
 
 <style>
